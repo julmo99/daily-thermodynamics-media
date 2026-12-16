@@ -15,7 +15,9 @@ def sfx_events(i):
         E += [(0.0, 'air', 0.3, dict(d=dur)), (tf - 0.05, 'hiss', 0.8, dict(d=1.6)), (tf - 0.02, 'boom', 0.45, {}), (wt(0, 'steam') - 0.05, 'stamp', 0.5, {})]
         DROPS.append((0.0, tf - 0.1))
     elif nm == 'f_expand':
-        E += [(0.0, 'hiss', 0.5, dict(d=dur)), (0.0, 'riser', 0.5, dict(d=dur)), (wt(0, '1,700') - 0.05, 'boom', 0.5, {}), (wt(1, 'bathtubs') - 0.05, 'pop', 0.4, {})]
+        tb = wt(0, 'becomes')
+        E += [(0.0, 'hiss', 0.4, dict(d=dur)), (0.0, 'riser', 0.45, dict(d=max(0.5, tb))), (tb - 0.04, 'whoomp', 0.9, {}), (tb - 0.02, 'boom', 0.7, {}), (tb, 'hiss', 0.7, dict(d=1.5)), (wt(1, 'bathtubs') - 0.05, 'pop', 0.4, {})]
+        DROPS.append((max(0, tb - 0.5), tb - 0.03))
     elif nm == 'f_blast':
         tb = wt(0, 'blasts')
         E += [(tb - 0.05, 'whoomp', 0.9, {}), (tb, 'boom', 0.7, {}), (tb + 0.1, 'sizzle', 0.5, dict(d=dur - tb)), (wt(0, 'millions') - 0.05, 'stamp', 0.5, {})]
