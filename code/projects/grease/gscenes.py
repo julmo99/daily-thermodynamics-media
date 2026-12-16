@@ -57,21 +57,30 @@ def keys():
                      (gbot, -2.0, 6.0, 88), (gflash, -2.0, 5.6, 105), (g4 + 0.2, -1.6, 7.0, 72), (g1700 + 0.3, -0.8, 10.5, 38),
                      (g5, 0, 11, 24), (gmil + 0.3, 0, 34, 9.5), (g6, 0, 62, 5.4), (g7 - 0.01, 0, 66, 5.2), (g7, 0, 62, 5.4)]
     return _K
-def _interp(keys_, g):
-    for a, b in zip(keys_, keys_[1:]):
-        if a[0] <= g < b[0]:
-            u = easeio((g - a[0]) / (b[0] - a[0])); return a, b, u
-    return keys_[-1], keys_[-1], 1.0
+_SP = {}
+def _splines():
+    if not _SP:
+        from scipy.interpolate import PchipInterpolator
+        K = keys()
+        tk = K['tau']; _SP['tau'] = PchipInterpolator([k[0] for k in tk], [k[1] for k in tk], extrapolate=False)
+        ck = [k for k in K['cam'] if k[0] < G(7, 0) - 0.02]
+        gs = [k[0] for k in ck]
+        _SP['cx'] = PchipInterpolator(gs, [k[1] for k in ck]); _SP['cy'] = PchipInterpolator(gs, [k[2] for k in ck])
+        _SP['cz'] = PchipInterpolator(gs, [math.log(k[3]) for k in ck]); _SP['g0'], _SP['g1'] = gs[0], gs[-1]
+        _SP['t0'], _SP['t1'] = tk[0][0], tk[-1][0]; _SP['tend'] = tk[-1][1]
+    return _SP
 def tau_of(g):
-    a, b, u = _interp(keys()['tau'], g)
-    if a is b: return a[1], 1.0
-    tau = a[1] + (b[1] - a[1]) * u
-    rate = (b[1] - a[1]) / (b[0] - a[0])
-    return tau, rate
+    S_ = _splines()
+    if g >= S_['t1']: return S_['tend'] + (g - S_['t1']), 1.0
+    g = max(g, S_['t0'])
+    return float(S_['tau'](g)), float(S_['tau'].derivative()(g))
 def set_cam(g):
-    a, b, u = _interp(keys()['cam'], g)
-    CAM['wx'] = lerp(a[1], b[1], u); CAM['wy'] = lerp(a[2], b[2], u)
-    CAM['ppc'] = math.exp(lerp(math.log(a[3]), math.log(b[3]), u))
+    S_ = _splines(); gg = clamp(g, S_['g0'], S_['g1'])
+    ppc = math.exp(float(S_['cz'](gg)))
+    # handheld drift: tiny, always moving (in screen px -> world units)
+    hx = (5 * math.sin(g * 0.9) + 2.5 * math.sin(g * 2.3 + 1)) / ppc
+    hy = (4 * math.sin(g * 0.7 + 2) + 2 * math.sin(g * 1.9)) / ppc
+    CAM['wx'] = float(S_['cx'](gg)) + hx; CAM['wy'] = float(S_['cy'](gg)) + hy; CAM['ppc'] = ppc * (1 + 0.012 * math.sin(g * 0.5))
 
 # ---------------------------------------------------------------- physics shapes
 def water_front(tau):
@@ -159,6 +168,20 @@ def oil_surface(x, tau):
         if 1.0 < abs(dx) < 1.6: y += 0.6 * math.sin(math.pi * clamp(tau / 0.016)) * (1 - abs(abs(dx) - 1.3) / 0.3)
     return y
 
+def heat_haze(d, tau, amp=1.0):
+    if amp < 0.05 or CAM['ppc'] > 16: return
+    for k in range(7):
+        u = ((tau * 0.8 + k / 7) % 1)
+        y = OIL_Y + 2 + 30 * u; x0 = -11 + k * 3.4
+        pts = [P2(x0 + 0.9 * math.sin(q * 0.9 + tau * 6 + k), y + q * 0.9) for q in range(8)]
+        d.line(pts, fill=(255, 230, 200, int(12 * amp * math.sin(math.pi * u))), width=si(max(1, 0.15 * CAM['ppc'])))
+
+def shock_ring(d, t, t0, x, y, col=(255, 255, 255)):
+    u = prog(t, t0, t0 + 0.55)
+    if u <= 0 or u >= 1: return
+    X, Y = W2S(x, y); R = 40 + 700 * ease(u)
+    d.ellipse(B(X - R, Y - R * 0.6, X + R, Y + R * 0.6), outline=col + (int(230 * (1 - u)),), width=si(10 * (1 - u) + 2))
+
 def draw_oil(d, tau, erupted):
     xs = np.linspace(-PAN_R, PAN_R, 120)
     top = [oil_surface(x, tau) for x in xs]
@@ -171,6 +194,13 @@ def draw_oil(d, tau, erupted):
     for k, col in enumerate([(196, 120, 30), (214, 140, 40)]):
         pts2 = [(x, BOT_Y + (y - BOT_Y) * (0.55 + 0.2 * k)) for x, y in zip(xs, top)] + [(PAN_R, BOT_Y), (-PAN_R, BOT_Y)]
         poly(d, pts2[::1], col + (60,))
+    # moving specular glints on the oil surface
+    for k in range(9):
+        xg = -PAN_R + (k * 3.3 + tau * 4) % (2 * PAN_R)
+        yg = oil_surface(xg, tau) - 0.35
+        if not erupted or tau < 0.06:
+            X, Y = W2S(xg, yg); w_ = 0.9 * CAM['ppc']
+            d.line(B(X - w_, Y, X + w_, Y), fill=(255, 235, 170, 55), width=si(max(1, 0.06 * CAM['ppc'])))
     # surface highlight
     line = [P2(x, y) for x, y in zip(xs, top)]
     d.line(line, fill=(255, 210, 120), width=si(max(1.5, 0.08 * CAM['ppc'])))
@@ -207,6 +237,22 @@ def draw_glass(d, tau):
         d.line(B(X0, Y0, X1, Y1), fill=skin, width=si(1.25 * CAM['ppc']))
     circ(d, hx, hy, 3.0, skin)
 
+def stream(d, x0, y0, x1, y1, tau, tip=True):
+    n = 48; L, R_ = [], []
+    for k in range(n):
+        u = k / (n - 1); y = lerp(y0, y1, u); x = lerp(x0, x1, u ** 0.5)
+        w = 0.8 * (1 - 0.45 * u) * (1 + 0.22 * u * math.sin(u * 34 - tau * 90))
+        L.append((x - w, y)); R_.append((x + w, y))
+    poly(d, L + R_[::-1], (110, 185, 255, 215))
+    hl = [P2(x + 0.35 * (R_[k][0] - x), y) for k, (x, y) in enumerate(L)]
+    d.line(hl, fill=(225, 245, 255, 200), width=si(max(1.2, 0.09 * CAM['ppc'])))
+    if tip:
+        circ(d, x1, y1 - 0.3, 1.05, (110, 185, 255, 230))
+        circ(d, x1 - 0.35, y1 - 0.05, 0.3, (230, 248, 255, 220))
+        for k in range(5):   # satellite droplets trailing the tip
+            ph = (k * 0.37 + tau * 6) % 1
+            circ(d, x1 + 1.3 * math.sin(k * 2.1), y1 + 1.5 + 4 * ph, 0.18 + 0.12 * (k % 2), (140, 200, 255, int(200 * (1 - ph))))
+
 def draw_water(d, tau):
     fw = water_front(tau)
     if fw is None or tau > 0.06: return
@@ -214,19 +260,11 @@ def draw_water(d, tau):
     lipx, lipy = gx + 3.3, gy - 1.5
     wc = (110, 185, 255, 225)
     if tau < 0.0:
-        # stream from the lip down to the front, necking into beads at the tip
-        ys = np.linspace(lipy, fw, 40)
-        for k, y in enumerate(ys):
-            u = k / 39; x = lerp(lipx, -2.0, u ** 0.5)
-            r = 0.85 * (1 - 0.35 * u) * (1 + 0.25 * math.sin(u * 40 - tau * 60) * u)
-            circ(d, x, y, r, wc)
-        circ(d, -2.0, fw - 0.4, 1.15, wc)
+        stream(d, lipx, lipy, -2.0, fw, tau, tip=True)
     else:
         # stream still pouring above the oil + blob sinking through the oil
         if tau < 0.05:
-            for k in range(30):
-                u = k / 29; y = lerp(lipy, OIL_Y, u); x = lerp(lipx, -2.0, u ** 0.5)
-                circ(d, x, y, 0.75 * (1 - 0.3 * u), wc)
+            stream(d, lipx, lipy, -2.0, OIL_Y + 0.2, tau, tip=False)
         if bubble_R(tau) < 0.9:
             yb = fw; flat = clamp((tau - 0.0125) / 0.004)
             rx = 1.3 * (1 + 0.9 * flat); ry = 1.2 * (1 - 0.55 * flat)
@@ -253,8 +291,8 @@ def draw_bubble(d, tau, t):
     line = [P2(x, y) for x, y in pts]
     d.line(line, fill=(255, 255, 255, int(255 * a)), width=si(max(1.5, 0.05 * CAM['ppc'])))
     # swirl streaks inside the steam
-    for k in range(6):
-        ph = k * 1.1 + tau * 300
+    for k in range(14):
+        ph = k * 0.75 + tau * 300 + 0.6 * math.sin(t * 2 + k)
         cx = bx + 0.6 * R * math.cos(ph); cy = BOT_Y + 0.45 * R * (0.4 + 0.5 * abs(math.sin(ph * 0.7)))
         X, Y = W2S(cx, cy); rr = 0.18 * R * CAM['ppc']
         d.arc(B(X - rr, Y - rr * 0.6, X + rr, Y + rr * 0.6), 200, 340, fill=(255, 255, 255, int(180 * a)), width=si(2))
@@ -278,7 +316,7 @@ def steam_plume(d, tau):
 def steady_flames(tau, amp=1.0):
     """analytic flame puffs from the burning oil surface: arrays x, y, r, I"""
     if amp <= 0.01: return None
-    M = 150; L = 0.6
+    M = 230; L = 0.55
     j = np.arange(M); ph = (j * 0.61803) % 1
     cyc = np.floor((tau / L) + ph); age = (tau / L + ph - cyc) * L
     rr = (np.sin(j * 12.9898 + cyc * 78.233) * 43758.5453) % 1
@@ -286,7 +324,7 @@ def steady_flames(tau, amp=1.0):
     sway = 3 * np.sin(tau * 3 + j)
     y = OIL_Y + 0.6 + 70 * age + 40 * age * age
     x = x * (1 - 0.6 * age / L) + sway * age
-    r = 1.2 + 7 * age
+    r = 0.9 + 6 * age
     I = np.sin(np.pi * age / L) ** 0.8 * (1 - 0.3 * age / L) * 0.95 * amp / (1 + CAM['ppc'] / 40)
     return x, y, r, I
 
@@ -322,12 +360,12 @@ def fire_layer(c, tau, flame_amp=1.0, use_sim=True, sim_tau=None):
             sig = max(0.8, min(40.0, 0.6 * min(hi, max(lo, np.median(rp[m])))))
             Hh = cv2.GaussianBlur(Hh, (0, 0), sig) * (sig * sig * 2.2)
             FS_[kk] += Hh[PAD:PAD + h4, PAD:PAD + w4]
-    F = FS_['s'] * 0.5 + 2.3 * np.log1p(FS_['e'] * 0.06)
+    F = FS_['s'] * 0.95 + 2.3 * np.log1p(FS_['e'] * 0.06)
     total = float(F.sum())
     if F.max() <= 1e-4 and SMK.max() <= 1e-4: return 0.0
     nz = firedata()['noise']; sh = int(tau * 260) % 512
     N = nz[sh:sh + h4, 64:64 + w4] if h4 <= 512 else cv2.resize(nz[:512, :512], (w4, h4))
-    F = F * (0.35 + 1.3 * N ** 1.4)
+    F = F * np.clip(N * 1.9 - 0.35, 0.0, 2.2)
     V = 1 - np.exp(-F)
     col = FIRE_LUT[(V * 255).astype(np.int32)]
     glow = cv2.GaussianBlur(col, (0, 0), 6) * 0.55
@@ -341,14 +379,33 @@ def fire_layer(c, tau, flame_amp=1.0, use_sim=True, sim_tau=None):
     c.paste(Image.fromarray(out.astype(np.uint8), 'RGB'), (s(VX0), s(VY0)))
     return total
 
-def droplets(d, tau):
-    """liquid oil droplets (before ignition) as amber beads"""
+def droplets(d, tau, rate=1.0):
+    """liquid oil droplets (before ignition) as glowing motion streaks; embers later"""
     if tau <= 0.05: return
-    D = firedata(); k = int(clamp(tau / D['REC'], 0, len(D['P']) - 1)); P = D['P'][k]
-    liq = (P[:, 2] < 0.5) & (P[:, 3] > 0)
-    r = max(0.6, 0.35 * CAM['ppc']) / CAM['ppc']
-    for x, y in P[liq][:, :2][:900]:
-        circ(d, float(x), float(y), r, (255, 170, 60, 230))
+    D = firedata(); k = int(clamp(tau / D['REC'], 1, len(D['P']) - 1)); P = D['P'][k]; Pp = D['P'][k - 1]
+    liq = np.where((P[:, 2] < 0.5) & (P[:, 3] > 0))[0][:1100]
+    ppc = CAM['ppc']
+    for j in liq:
+        x, y = float(P[j, 0]), float(P[j, 1]); vx, vy = float(P[j, 0] - Pp[j, 0]), float(P[j, 1] - Pp[j, 1])
+        sz = 0.22 + 0.25 * ((j * 7919) % 100) / 100
+        st = clamp(rate / 30 / D['REC'] * 1.2, 0.15, 3.0)
+        X0, Y0 = W2S(x - vx * st, y - vy * st); X1, Y1 = W2S(x, y)
+        wpx = max(1.6, sz * ppc)
+        d.line(B(X0, Y0, X1, Y1), fill=(255, 150, 40, 150), width=si(wpx * 1.8))
+        d.line(B(X0, Y0, X1, Y1), fill=(255, 205, 110, 235), width=si(wpx))
+        d.ellipse(B(X1 - wpx / 2, Y1 - wpx / 2, X1 + wpx / 2, Y1 + wpx / 2), fill=(255, 240, 190, 255))
+
+def embers(d, tau):
+    if tau < 0.5: return
+    a = clamp((tau - 0.5) / 0.3)
+    for j in range(70):
+        rr = random.Random(j * 31)
+        x0, sp, ph, h0 = rr.uniform(-40, 40), rr.uniform(15, 45), rr.uniform(0, 6.3), rr.uniform(10, 60)
+        age = (tau - 0.5) * rr.uniform(0.6, 1.2)
+        x = x0 + 6 * math.sin(age * 2 + ph); y = h0 + sp * age * 2
+        if y > CEIL - 3: continue
+        fl = 0.5 + 0.5 * math.sin(tau * 25 + ph)
+        circ(d, x, y, 0.35, (255, 190, 90, int(230 * a * fl * clamp(1.6 - age / 2))))
 
 # ---------------------------------------------------------------- HUD
 def hud(c, g, tau, rate, show=True):
@@ -376,7 +433,7 @@ def world(i, t, dur, lid=None, flame_amp=1.0, knob=0.0, burner_on=1.0, water=Tru
     c = Image.new('RGBA', (s(W), s(H)), (8, 10, 20, 255)); d = ImageDraw.Draw(c, 'RGBA')
     # fire light estimate (cheap)
     erupt = clamp((tau - 0.1) / 0.15) * (1 - clamp((tau - 1.2) / 1.5)) if water else 0
-    fl = 0.25 * flame_amp + 0.75 * erupt
+    fl = (0.25 * flame_amp) * (0.85 + 0.15 * math.sin(tau * 23) * math.sin(tau * 7.3 + 1)) + 0.75 * erupt
     kitchen(c, d, fl, knob_off=knob)
     burner(d, tau, burner_on)
     pan_body(d)
@@ -385,9 +442,11 @@ def world(i, t, dur, lid=None, flame_amp=1.0, knob=0.0, burner_on=1.0, water=Tru
     if water:
         draw_bubble(d, tau, t)
         draw_water(d, tau)
+    heat_haze(d, tau, flame_amp * (1 if (not water or tau < 0.05) else 0))
     if lid is not None: draw_lid(d, *lid)
     if water:
-        droplets(d, tau)
+        droplets(d, tau, rate)
+        embers(d, tau)
         if tau < 0.4: draw_glass(d, tau)
     fire_layer(c, tau, flame_amp, use_sim=water)
     d = ImageDraw.Draw(c, 'RGBA')
@@ -436,6 +495,7 @@ def f_flash(t, dur):
     ts = wt(0, 'steel'); tf = wt(0, 'flashes')
     pill(d, 540, 1235, 'pan bottom  ≈ 350 °C', (150, 150, 165), ease(prog(t, ts - 0.1, ts + 0.15)), 30)
     flash(t, tf - 0.02, 0.35, 0.25, (255, 255, 255)); shake(t, tf, 8)
+    shock_ring(d, t, tf - 0.02, -2.0, BOT_Y + 0.5)
     stamp(c, 'STEAM', 820, 500, WHITE, ease(prog(t, wt(0, 'steam') - 0.05, wt(0, 'steam') + 0.12)), ang=-6, size=80)
     return c
 
@@ -464,6 +524,7 @@ def f_blast(t, dur):
     c, d, tau, rate = world(5, t, dur)
     tb = wt(0, 'blasts'); tm = wt(0, 'millions')
     shake(t, tb, 12); flash(t, tb - 0.02, 0.25, 0.2, (255, 200, 120))
+    shock_ring(d, t, tb - 0.03, 0, OIL_Y, (255, 200, 120))
     stamp(c, 'OIL SPRAY', 800, 1150, ORANGE, ease(prog(t, tm - 0.05, tm + 0.12)), ang=-6, size=70)
     return c
 
