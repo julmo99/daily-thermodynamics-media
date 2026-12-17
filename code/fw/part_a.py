@@ -4,7 +4,7 @@ import wave as wavmod
 sys.path.insert(0, '/home/claude/fw'); sys.path.insert(0, '/home/claude')
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from micro_rich import (rich, rich_parts, font, s, B, ease, easeio, prog, lerp, lerpc, clamp, BG, WHITE, YELLOW, ORANGE, CYAN,
+from micro_rich import (over, rich, rich_parts, font, s, B, ease, easeio, prog, lerp, lerpc, clamp, BG, WHITE, YELLOW, ORANGE, CYAN,
                         GREEN, GREY, FB, FS, W, H, S, FPS, si, CUR)
 
 OUT = os.environ.get('OUT') or os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), 'out')
@@ -240,8 +240,8 @@ def plain_bg(t=0.0, tint=(0, 0, 0)):
             col = random.choice([(255, 190, 110), (110, 170, 255), (255, 140, 120)])
             for k in range(6, 0, -1):
                 rr = r * k / 6; dd.ellipse(B(x - rr, y - rr, x + rr, y + rr), fill=col + (5,))
-        c.alpha_composite(lay)
-        if tint != (0, 0, 0): c.alpha_composite(Image.new('RGBA', c.size, tint + (40,)))
+        over(c, lay)
+        if tint != (0, 0, 0): over(c, Image.new('RGBA', c.size, tint + (40,)))
         _C[key] = c
     c = _C[key].copy(); d = ImageDraw.Draw(c)
     random.seed(4)
@@ -264,7 +264,7 @@ def stamp(c, text, x, y, col, p, ang=-10, size=110, outline=True):
         d.rounded_rectangle([s(8), s(8), im.size[0] - s(8), im.size[1] - s(8)], s(20), outline=col + (a,), width=si(10))
     d.text((im.size[0] / 2, im.size[1] / 2), text, font=f, fill=col + (a,), anchor='mm')
     im = im.rotate(ang, expand=True, resample=Image.BICUBIC)
-    c.alpha_composite(im, (int(s(x) - im.size[0] / 2), int(s(y) - im.size[1] / 2)))
+    over(c, im, (int(s(x) - im.size[0] / 2), int(s(y) - im.size[1] / 2)))
 
 def pill(d, x, y, txt, col, a=1.0, size=40, tcol=None):
     if a <= 0.01: return

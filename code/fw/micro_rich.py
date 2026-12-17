@@ -51,3 +51,8 @@ def rich(d, x, y, txt, size, col=WHITE, ecol=YELLOW, anchor='mm', a=255):
         d.text((xx, s(y)), p, font=f, fill=(ecol if e else col) + (a,), anchor='l' + anchor[1])
         xx += f.getlength(p)
     return tw / S
+
+def over(c, lay, xy=(0, 0)):
+    """alpha-blend an RGBA layer onto c (works for RGB and RGBA canvases)"""
+    if c.mode == 'RGBA': c.alpha_composite(lay, xy)
+    else: c.paste(lay, xy, lay)

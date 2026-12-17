@@ -20,16 +20,16 @@ def compose(c, t):
     a_ = 1 / z
     cpar = -(s(cx) + s(sx)) / z + s(cx)
     fpar = -(s(DY) + s(cy) + s(sy)) / z + s(cy)
-    out = c.transform((s(W), s(H)), Image.AFFINE, (a_, 0, cpar, 0, a_, fpar), resample=Image.BILINEAR, fillcolor=BG + (255,))
+    out = c.transform((s(W), s(H)), Image.AFFINE, (a_, 0, cpar, 0, a_, fpar), resample=Image.BILINEAR, fillcolor=BG + (255,)).convert('RGB')
     d = ImageDraw.Draw(out, 'RGBA')
     if not NOTITLE:
         for (txt, tt, t0, y, size) in TQ: draw_title(d, txt, tt, t0, y, size)
     if not NOCAPS: draw_caps(d, t)
     if CAMS['vig'] > 0.01:
         lay = Image.new('RGBA', out.size, CAMS['vcol'] + (0,)); lay.putalpha(vig_mask().point(lambda v: int(v * CAMS['vig'])))
-        out.alpha_composite(lay)
+        over(out, lay)
     if CAMS['flash'] > 0.01:
-        out.alpha_composite(Image.new('RGBA', out.size, CAMS['fcol'] + (int(255 * CAMS['flash']),)))
+        over(out, Image.new('RGBA', out.size, CAMS['fcol'] + (int(255 * CAMS['flash']),)))
     return out.convert('RGB').reduce(S)
 
 def frame(i, t):
