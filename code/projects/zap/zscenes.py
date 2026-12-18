@@ -40,16 +40,16 @@ def _P(hip, kneeL, kneeR, ankL, ankR, sh, elL, elR, hdL, hdR, head_dy=0.0):
                 shL=(sx - 17, sy), shR=(sx + 17, sy), elL=elL, elR=elR, hdL=hdL, hdR=hdR,
                 neck=(sx, sy + 6), head=(sx, sy + 22 + head_dy))
 POSES = {
-    'seated':      _P((42, 62), (33, 56), (52, 56), (31, 31), (54, 31), (42, 104), (24, 82), (61, 82), (34, 68), (51, 68)),
-    'rub':         _P((50, 62), (41, 56), (60, 56), (39, 31), (62, 31), (49, 104), (31, 82), (68, 82), (42, 68), (59, 68)),
+    'seated':      _P((42, 62), (33, 74), (52, 74), (31, 34), (54, 34), (42, 104), (24, 82), (61, 82), (34, 68), (51, 68)),
+    'rub':         _P((50, 62), (41, 74), (60, 74), (39, 34), (62, 34), (49, 104), (31, 82), (68, 82), (42, 68), (59, 68)),
     'slide_out':   _P((84, 66), (96, 58), (110, 56), (106, 6), (124, 6), (82, 110), (66, 90), (100, 88), (70, 72), (104, 74)),
     'stand':       _P((122, 96), (117, 50), (131, 50), (115, 4), (133, 4), (122, 150), (101, 124), (143, 124), (100, 98), (145, 98)),
-    'reach':       _P((121, 96), (117, 50), (130, 50), (115, 4), (133, 4), (122, 150), (101, 124), (127, SPARK_Y), (100, 98), (DOOR_X - GAP - 4.75, SPARK_Y)),
+    'reach':       _P((121, 96), (117, 50), (130, 50), (115, 4), (133, 4), (122, 150), (101, 124), (118, SPARK_Y), (100, 98), (DOOR_X - GAP - 10.8, SPARK_Y)),
     'recoil':      _P((118, 95), (114, 50), (128, 50), (113, 4), (131, 4), (118, 149), (98, 123), (131, 130), (98, 98), (127, 142)),
-    'seated_grab': _P((42, 62), (33, 56), (52, 56), (31, 31), (54, 31), (42, 104), (24, 82), (70, 108), (34, 68), (88, 110)),
+    'seated_grab': _P((42, 62), (33, 74), (52, 74), (31, 34), (54, 34), (42, 104), (24, 82), (70, 108), (34, 68), (88, 110)),
     'slide_grab':  _P((80, 66), (93, 58), (107, 56), (104, 6), (122, 6), (78, 110), (62, 90), (90, 116), (66, 72), (92, 112)),
     'stand_grab':  _P((118, 96), (113, 50), (127, 50), (111, 4), (129, 4), (118, 150), (97, 124), (104, 128), (96, 98), (92, 114)),
-    'door_touch':  _P((121, 96), (117, 50), (130, 50), (115, 4), (133, 4), (122, 150), (101, 124), (127, SPARK_Y), (100, 98), (DOOR_X - 4.75, SPARK_Y)),
+    'door_touch':  _P((121, 96), (117, 50), (130, 50), (115, 4), (133, 4), (122, 150), (101, 124), (118, SPARK_Y), (100, 98), (DOOR_X - 10.8, SPARK_Y)),
 }
 VOLT = {'seated': 300, 'rub': 300, 'slide_out': 3000, 'stand': 10000, 'reach': 10000, 'recoil': 10000,
         'seated_grab': 10, 'slide_grab': 10, 'stand_grab': 10, 'door_touch': 10}
@@ -66,13 +66,13 @@ def keys():
         _K['pose'] = [(0.0, 'stand'), (gsh - 0.45, 'stand'), (gsh - 0.05, 'reach'), (gsh + 0.25, 'recoil'), (g1, 'recoil'),
                       (g1 + 0.6, 'seated'), (grub0, 'seated'), (grub0 + 0.35, 'rub'), (grub0 + 0.7, 'seated'), (grub0 + 1.05, 'rub'),
                       (grub1, 'seated'), (gst - 0.15, 'seated'), (gst + 0.45, 'slide_out'), (gst + 1.2, 'stand'), (g5 + 0.3, 'stand'),
-                      (gsp - 0.02, 'reach'), (gsp + 0.9, 'reach'), (gsp + 1.25, 'recoil'), (g7, 'recoil'), (g7 + 0.55, 'seated'),
+                      (gsp - 0.02, 'reach'), (gsp + 2.1, 'reach'), (gsp + 2.5, 'recoil'), (g7, 'recoil'), (g7 + 0.55, 'seated'),
                       (ggrab - 0.1, 'seated'), (ggrab + 0.35, 'seated_grab'), (ghold - 0.3, 'slide_grab'), (ghold + 0.6, 'stand_grab'),
                       (gdr + 0.3, 'stand_grab'), (gdr + 1.0, 'door_touch'), (1e6, 'door_touch')]
         _K['cam'] = [(0.0, 105, 105, 5.2), (gsh, 118, 108, 6.0), (g1 - 0.05, 110, 104, 5.4), (g1 + 0.6, 30, 82, 3.7),
                      (g2 + 0.3, 40, 72, 5.0), (g3, 38, 74, 5.4), (g4, 45, 82, 4.4), (gst + 1.2, 75, 92, 3.5),
-                     (g10k + 0.6, 85, 96, 3.6), (g5 + 0.2, 116, 116, 4.6), (gsp - 0.8, 140, 107, 14), (gsp - 0.25, DOOR_X - GAP / 2 - 0.5, SPARK_Y + 0.1, 250),
-                     (gsp + 1.5, DOOR_X - GAP / 2 - 0.5, SPARK_Y + 0.1, 280), (g6 - 0.2, 110, 104, 5.0), (g6 + 0.4, 60, 90, 3.6), (g7 - 0.05, 60, 90, 3.6),
+                     (g10k + 0.6, 85, 96, 3.6), (g5 + 0.2, 116, 116, 4.6), (gsp - 0.8, 140, 107, 14), (gsp - 0.25, DOOR_X - GAP / 2 - 0.25, SPARK_Y + 0.05, 520),
+                     (gsp + 1.5, DOOR_X - GAP / 2 - 0.25, SPARK_Y + 0.05, 600), (g6 - 0.2, 110, 104, 5.0), (g6 + 0.4, 60, 90, 3.6), (g7 - 0.05, 60, 90, 3.6),
                      (g7 + 0.6, 45, 80, 4.2), (ghold + 0.6, 80, 92, 3.8), (gdr + 1.2, 110, 100, 4.4)]
         # spark clock in nanoseconds (slow motion inside f_spark)
         _K['ns'] = [(gsp - 0.25, -40.0), (gsp, -8.0), (gsp + 0.4, 25.0), (gsp + 1.4, 60.0), (gsp + 2.2, 240.0)]
@@ -164,57 +164,133 @@ def car(d, door_glow=0.0):
             d.ellipse(B(Xs - r_, Ys - r_, Xs + r_, Ys + r_), fill=(170, 190, 255, int(a_ * door_glow)))
 
 # ---------------------------------------------------------------- person
-SKIN = (226, 178, 146); JACKET = (196, 70, 52); JEANS = (54, 78, 128); SHOE = (34, 30, 36); HAT = (240, 200, 70)
+SKIN = (226, 178, 146); SKIN_D = (196, 146, 116); JACKET = (196, 70, 52); JACKET_D = (160, 52, 40); JEANS = (54, 78, 128); JEANS_D = (40, 60, 102)
+SHOE = (34, 30, 36); HAT = (240, 200, 70); HAT_D = (214, 170, 50); SCARF = (60, 150, 140); HAIR = (92, 60, 40)
+def limb(d, a, b, wa, wb, col):
+    """tapered limb segment from a (width wa) to b (width wb), rounded ends"""
+    ax, ay = a; bx, by = b; vx, vy = bx - ax, by - ay; n = math.hypot(vx, vy) + 1e-9; nx, ny = -vy / n, vx / n
+    poly(d, [(ax + nx * wa / 2, ay + ny * wa / 2), (bx + nx * wb / 2, by + ny * wb / 2), (bx - nx * wb / 2, by - ny * wb / 2), (ax - nx * wa / 2, ay - ny * wa / 2)], col)
+    circ(d, ax, ay, wa / 2, col); circ(d, bx, by, wb / 2, col)
+
+def hand(d, wrist, elbow, side, point=False):
+    wx, wy = wrist; ex, ey = elbow; vx, vy = wx - ex, wy - ey; n = math.hypot(vx, vy) + 1e-9; ux, uy = vx / n, vy / n
+    nx, ny = -uy, ux
+    sgn = 1 if side == 'R' else -1
+    # palm
+    cx, cy = wx + ux * 3.4, wy + uy * 3.4
+    pts = []
+    for k in range(20):
+        a = 2 * math.pi * k / 20; px, py = 3.0 * math.cos(a), 3.6 * math.sin(a)
+        pts.append((cx + ux * py + nx * px, cy + uy * py + ny * px))
+    poly(d, pts, SKIN)
+    # thumb
+    limb(d, (cx + nx * 2.4 * sgn - ux * 0.8, cy + ny * 2.4 * sgn - uy * 0.8), (cx + nx * 3.6 * sgn + ux * 1.8, cy + ny * 3.6 * sgn + uy * 1.8), 1.6, 1.3, SKIN)
+    if point:
+        tip = (cx + ux * 3.4 + ux * 4.0 - ux * 0.85, cy + uy * 3.4 + uy * 4.0 - uy * 0.85)
+        limb(d, (cx + ux * 2.0 + nx * 0.4, cy + uy * 2.0 + ny * 0.4), tip, 1.75, 1.7, SKIN)
+        for k in range(3):   # curled fingers
+            o = -0.6 - 1.0 * k
+            circ(d, cx + ux * 3.0 + nx * o * sgn * 0.0 + nx * (-0.9 - 0.9 * k), cy + uy * 3.0 + ny * (-0.9 - 0.9 * k), 0.9, SKIN_D)
+        return tip
+    for k in range(4):   # relaxed fingers
+        o = (k - 1.5) * 1.35
+        limb(d, (cx + ux * 2.4 + nx * o, cy + uy * 2.4 + ny * o), (cx + ux * 5.2 + nx * o * 1.05, cy + uy * 5.2 + ny * o * 1.05), 1.35, 1.15, SKIN)
+    return None
+
 def person(d, P, expr='neutral', t=0.0, glow=0.0):
-    W_ = 1.0
-    # legs
-    for side in ('L', 'R'):
-        seg(d, P['hip' + side], P['knee' + side], 13, JEANS); seg(d, P['knee' + side], P['ank' + side], 11, JEANS)
-        ax, ay = P['ank' + side]; rrect(d, ax - 7 + (3 if side == 'R' else -3), ay - 4, ax + 7 + (3 if side == 'R' else -3), ay + 4, SHOE, r=3)
-    # torso (jacket)
     shL, shR, hL, hR = P['shL'], P['shR'], P['hipL'], P['hipR']
-    poly(d, [(shL[0] - 2, shL[1] + 2), (shR[0] + 2, shR[1] + 2), (hR[0] + 3, hR[1] - 2), (hL[0] - 3, hL[1] - 2)], JACKET)
-    seg(d, (hL[0], hL[1] + 1), (hR[0], hR[1] + 1), 9, JACKET)
-    zx0 = (shL[0] + shR[0]) / 2; zx1 = (hL[0] + hR[0]) / 2
-    X0, Y0 = W2S(zx0, shL[1]); X1, Y1 = W2S(zx1, hL[1]); d.line(B(X0, Y0, X1, Y1), fill=(150, 50, 40), width=si(max(1, 0.5 * CAM['ppc'])))
-    # arms
-    for side in ('L', 'R'):
-        seg(d, P['sh' + side], P['el' + side], 10, JACKET); seg(d, P['el' + side], P['hd' + side], 8.5, JACKET)
-        hx, hy = P['hd' + side]; ex, ey = P['el' + side]
-        circ(d, hx, hy, 4.4, SKIN)
-        if side == 'R':   # index finger pointing along the forearm
-            vx, vy = hx - ex, hy - ey; n = math.hypot(vx, vy) + 1e-6; ux, uy = vx / n, vy / n
-            tipx, tipy = hx + ux * 3.9, hy + uy * 3.9
-            seg(d, (hx, hy), (tipx, tipy), 1.7, SKIN)
-            if CAM['ppc'] > 40:   # macro detail: shading, nail on top, fingerprint ridges near the pad
-                seg(d, (tipx - ux * 3.2, tipy - 0.42), (tipx - ux * 0.3, tipy - 0.42), 0.75, (206, 154, 124))
-                seg(d, (tipx - ux * 1.35, tipy + 0.5), (tipx - ux * 0.25, tipy + 0.5), 0.5, (246, 214, 204))
-                X0, Y0 = W2S(tipx - 0.55, tipy); R = 0.55 * CAM['ppc']
-                for q in range(5):
-                    rr = R * (0.35 + 0.16 * q)
-                    d.arc(B(X0 - rr, Y0 - rr, X0 + rr, Y0 + rr), 290, 420, fill=(196, 140, 112), width=si(1.6))
-    # scarf + head
-    nx, ny = P['neck']; hx, hy = P['head']
-    seg(d, (nx - 8, ny), (nx + 8, ny), 7, (60, 150, 140))
-    circ(d, hx, hy, 11, SKIN)
-    # beanie with pom-pom
-    poly(d, [(hx - 11.5, hy + 2), (hx + 11.5, hy + 2), (hx + 9, hy + 12), (hx - 9, hy + 12)], HAT)
-    rrect(d, hx - 12, hy + 1, hx + 12, hy + 5, (220, 170, 50), r=2); circ(d, hx, hy + 14, 3.5, (250, 245, 235))
-    # face
-    if expr == 'ouch':
-        for sx in (-4, 4):
-            X, Y = W2S(hx + sx, hy - 1); r = 1.6 * CAM['ppc']
-            d.line(B(X - r, Y - r * 0.6, X + r, Y), fill=(40, 30, 30), width=si(max(1, 0.5 * CAM['ppc'])))
-            d.line(B(X - r, Y + r * 0.6, X + r, Y), fill=(40, 30, 30), width=si(max(1, 0.5 * CAM['ppc'])))
-        circ(d, hx, hy - 6.5, 2.4, (90, 30, 30))
+    seated = (P['kneeL'][1] > P['hipL'][1] + 3)          # knees raised toward the viewer
+    def leg(side, front):
+        hip, knee, ank = P['hip' + side], P['knee' + side], P['ank' + side]
+        if front:
+            limb(d, knee, ank, 11.5, 8.5, JEANS)
+            limb(d, hip, knee, 15, 13, JEANS_D); circ(d, knee[0], knee[1], 7.2, JEANS)
+        else:
+            limb(d, hip, knee, 15.5, 12, JEANS); limb(d, knee, ank, 11.5, 8.5, JEANS)
+            circ(d, knee[0], knee[1] + 1, 3.0, JEANS_D)
+        ax, ay = ank; sgn = 1 if side == 'R' else -1
+        poly(d, [(ax - 5.5 + 1.5 * sgn, ay + 3), (ax + 5.5 + 1.5 * sgn, ay + 3), (ax + 7 + 2.5 * sgn, ay - 3.5), (ax - 7 + 2.5 * sgn, ay - 3.5)], SHOE)
+        rrect(d, ax - 7.5 + 2.5 * sgn, ay - 4.5, ax + 7.5 + 2.5 * sgn, ay - 2.5, (90, 84, 92), r=1)
+    if not seated:
+        leg('L', False); leg('R', False)
     else:
-        for sx in (-4, 4): circ(d, hx + sx, hy - 1, 1.1, (40, 30, 30))
-        X0, Y0 = W2S(hx - 3.5, hy - 6); X1, Y1 = W2S(hx + 3.5, hy - 4)
-        if expr == 'smile': d.arc(B(X0, Y0 - (Y1 - Y0) * 2, X1, Y1 + 2), 20, 160, fill=(90, 40, 40), width=si(max(1, 0.5 * CAM['ppc'])))
-        else: d.line(B(X0, (Y0 + Y1) / 2, X1, (Y0 + Y1) / 2), fill=(90, 40, 40), width=si(max(1, 0.5 * CAM['ppc'])))
+        for side in ('L', 'R'): limb(d, P['knee' + side], P['ank' + side], 11.5, 8.5, JEANS)
+    # torso: shoulders -> waist -> hips (jacket)
+    cx = (shL[0] + shR[0]) / 2; wy_ = lerp(hL[1], shL[1], 0.42); hx = (hL[0] + hR[0]) / 2
+    torso = [(cx - 6, shL[1] + 4), (shL[0] + 1, shL[1] + 1), (shL[0] - 3, shL[1] - 5), (lerp(shL[0], hL[0], 0.5) + 1, wy_), (hL[0] - 5, hL[1] - 4),
+             (hR[0] + 5, hR[1] - 4), (lerp(shR[0], hR[0], 0.5) - 1, wy_), (shR[0] + 3, shR[1] - 5), (shR[0] - 1, shR[1] + 1), (cx + 6, shR[1] + 4)]
+    poly(d, torso, JACKET)
+    rrect(d, hL[0] - 6, hL[1] - 6, hR[0] + 6, hL[1] - 1, JACKET_D, r=2)                       # hem band
+    X0, Y0 = W2S(cx, shL[1] + 3); X1, Y1 = W2S(hx, hL[1] - 2)
+    d.line(B(X0, Y0, X1, Y1), fill=(130, 40, 32), width=si(max(1, 0.45 * CAM['ppc'])))       # zipper
+    for sgn in (-1, 1):                                                                       # pocket flaps
+        px = hx + sgn * 8; py = lerp(hL[1], shL[1], 0.22)
+        X0, Y0 = W2S(px - 4, py); X1, Y1 = W2S(px + 4, py + 1.2 * sgn * 0)
+        d.line(B(X0, Y0, X1, Y1), fill=(140, 44, 34), width=si(max(1, 0.5 * CAM['ppc'])))
+    if seated:   # thighs point toward the viewer: draw them in front of the jacket hem
+        for side in ('L', 'R'):
+            limb(d, P['hip' + side], P['knee' + side], 15, 13.5, JEANS_D); circ(d, P['knee' + side][0], P['knee' + side][1], 7.5, JEANS)
+            ax, ay = P['ank' + side]; sgn = 1 if side == 'R' else -1
+            poly(d, [(ax - 5.5 + 1.5 * sgn, ay + 3), (ax + 5.5 + 1.5 * sgn, ay + 3), (ax + 7 + 2.5 * sgn, ay - 3.5), (ax - 7 + 2.5 * sgn, ay - 3.5)], SHOE)
+    # arms (upper arm thicker, sleeve cuff, hands)
+    tip = None
+    for side in ('L', 'R'):
+        sh, el, hd = P['sh' + side], P['el' + side], P['hd' + side]
+        limb(d, sh, el, 11, 9.5, JACKET); limb(d, el, hd, 9.5, 8, JACKET)
+        circ(d, el[0], el[1], 3.0, JACKET_D)
+        r_ = hand(d, hd, el, side, point=(side == 'R'))
+        vx, vy = hd[0] - el[0], hd[1] - el[1]; n = math.hypot(vx, vy) + 1e-9
+        limb(d, (hd[0] - vx / n * 1.5, hd[1] - vy / n * 1.5), (hd[0] + vx / n * 0.3, hd[1] + vy / n * 0.3), 9, 9, JACKET_D)   # cuff
+        if r_: tip = r_
+    if tip and CAM['ppc'] > 40:   # macro detail on the index fingertip: nail + fingerprint ridges
+        tipx, tipy = tip
+        seg(d, (tipx - 1.35, tipy + 0.5), (tipx - 0.25, tipy + 0.5), 0.5, (246, 214, 204))
+        seg(d, (tipx - 3.0, tipy - 0.45), (tipx - 0.3, tipy - 0.45), 0.6, SKIN_D)
+        X0, Y0 = W2S(tipx - 0.55, tipy); R = 0.55 * CAM['ppc']
+        for q in range(5):
+            rr = R * (0.35 + 0.16 * q)
+            d.arc(B(X0 - rr, Y0 - rr, X0 + rr, Y0 + rr), 290, 420, fill=(196, 140, 112), width=si(1.6))
+    # neck, scarf, head
+    nx_, ny_ = P['neck']; hx_, hy_ = P['head']
+    limb(d, (nx_, ny_ - 2), (hx_, hy_ - 8), 7.5, 7, SKIN_D)
+    poly(d, [(nx_ - 10, ny_ - 2), (nx_ + 10, ny_ - 2), (nx_ + 9, ny_ + 5), (nx_ - 9, ny_ + 5)], SCARF)
+    limb(d, (nx_ + 5, ny_ - 1), (nx_ + 7, ny_ - 16), 5, 4.5, SCARF)
+    for k in range(3):
+        X0, Y0 = W2S(nx_ + 4.6 + k * 1.2, ny_ - 15); X1, Y1 = W2S(nx_ + 4.6 + k * 1.2, ny_ - 18)
+        d.line(B(X0, Y0, X1, Y1), fill=SCARF, width=si(max(1, 0.4 * CAM['ppc'])))
+    for sgn in (-1, 1): circ(d, hx_ + sgn * 9.2, hy_ - 1, 2.2, SKIN_D)        # ears
+    pts = [(hx_ + 9.2 * math.cos(2 * math.pi * k / 30), hy_ + 11.2 * math.sin(2 * math.pi * k / 30) * (0.88 if math.sin(2 * math.pi * k / 30) < 0 else 1.0)) for k in range(30)]
+    poly(d, pts, SKIN)
+    for sgn in (-1, 1): circ(d, hx_ + sgn * 5.2, hy_ - 4.2, 2.0, (238, 150, 140, 160))   # cold cheeks
+    poly(d, [(hx_ - 0.6, hy_ - 0.5), (hx_ + 1.3, hy_ - 4.2), (hx_ - 0.8, hy_ - 4.4)], SKIN_D)  # nose
+    # hair fringe + beanie
+    poly(d, [(hx_ - 9, hy_ + 5), (hx_ + 9, hy_ + 5), (hx_ + 7, hy_ + 2.5), (hx_ - 7, hy_ + 2.5)], HAIR)
+    poly(d, [(hx_ - 9.8 + 9.8 * (1 - math.cos(math.pi * k / 16)), hy_ + 5 + 9.5 * math.sin(math.pi * k / 16)) for k in range(17)], HAT)
+    rrect(d, hx_ - 10.3, hy_ + 3.6, hx_ + 10.3, hy_ + 8.0, HAT_D, r=2)
+    for k in range(6):
+        X0, Y0 = W2S(hx_ - 8 + k * 3.2, hy_ + 3.8); X1, Y1 = W2S(hx_ - 8 + k * 3.2, hy_ + 7.6)
+        d.line(B(X0, Y0, X1, Y1), fill=(196, 150, 40), width=si(max(1, 0.35 * CAM['ppc'])))
+    circ(d, hx_, hy_ + 15.6, 3.4, (250, 245, 235))
+    # face
+    lw = max(1, 0.45 * CAM['ppc'])
+    if expr == 'ouch':
+        for sgn in (-1, 1):
+            X, Y = W2S(hx_ + sgn * 3.6, hy_ + 0.5); r = 1.5 * CAM['ppc']
+            d.line(B(X - r * sgn, Y - r * 0.6, X + r * sgn, Y), fill=(40, 30, 30), width=si(lw))
+            d.line(B(X - r * sgn, Y + r * 0.6, X + r * sgn, Y), fill=(40, 30, 30), width=si(lw))
+            X0, Y0 = W2S(hx_ + sgn * 1.5, hy_ + 3.6); X1, Y1 = W2S(hx_ + sgn * 5.5, hy_ + 2.6); d.line(B(X0, Y0, X1, Y1), fill=HAIR, width=si(lw))
+        pts = [(hx_ + 2.6 * math.cos(2 * math.pi * k / 16), hy_ - 7 + 1.8 * math.sin(2 * math.pi * k / 16)) for k in range(16)]
+        poly(d, pts, (110, 40, 40))
+    else:
+        for sgn in (-1, 1):
+            circ(d, hx_ + sgn * 3.6, hy_ + 0.5, 1.15, (40, 30, 30)); circ(d, hx_ + sgn * 3.3, hy_ + 0.9, 0.35, (255, 255, 255))
+            X0, Y0 = W2S(hx_ + sgn * 2.0, hy_ + 3.0); X1, Y1 = W2S(hx_ + sgn * 5.2, hy_ + 3.2); d.line(B(X0, Y0, X1, Y1), fill=HAIR, width=si(lw))
+        X0, Y0 = W2S(hx_ - 3.2, hy_ - 6.2); X1, Y1 = W2S(hx_ + 3.2, hy_ - 7.6)
+        if expr == 'smile': d.arc(B(X0, Y0 - (Y1 - Y0) * 2.2, X1, Y1 + 1), 20, 160, fill=(120, 50, 50), width=si(lw))
+        else: d.line(B(X0, Y0 + (Y1 - Y0) * 0.5, X1, Y0 + (Y1 - Y0) * 0.5), fill=(120, 50, 50), width=si(lw))
     if glow > 0.01:   # charged body halo
-        X, Y = W2S((shL[0] + shR[0]) / 2, (shL[1] + hL[1]) / 2)
-        for r_, a_ in ((90, 10), (60, 14)):
+        X, Y = W2S(cx, (shL[1] + hL[1]) / 2)
+        for r_, a_ in ((90, 14), (60, 18)):
             R = r_ * CAM['ppc'] / 3.6
             d.ellipse(B(X - R * 0.7, Y - R, X + R * 0.7, Y + R), fill=(255, 90, 80, int(a_ * glow)))
 
@@ -274,44 +350,71 @@ def spark_path(seed, x0, y0, x1, y1, n=7, amp=0.35):
         pts = new; amp *= 0.62
     return pts
 def draw_spark(c, d, ns, scale_ok=True):
-    """ns: time since breakdown in nanoseconds; leader -8..0, return stroke 0..25, decay to 200"""
-    if ns < -8 or ns > 230: return 0.0
+    """ns since breakdown: leader -8..0, return stroke 0..25 (white-hot), re-strikes until ~160, afterglow to 260"""
+    if ns < -8 or ns > 260: return 0.0
     fx, fy = DOOR_X - GAP, SPARK_Y
     lead = clamp((ns + 8) / 8)
-    I = (1.0 if 0 <= ns < 25 else (math.exp(-(ns - 25) / 45) if ns >= 25 else 0.35))
-    main = spark_path(11, fx, fy, DOOR_X, SPARK_Y, 6, 0.32)
+    if ns < 0: I = 0.45
+    elif ns < 25: I = 1.0
+    else: I = math.exp(-(ns - 25) / 70) * (0.75 + 0.25 * math.sin(ns * 0.35)) + 0.6 * math.exp(-((ns - 70) / 8) ** 2) + 0.45 * math.exp(-((ns - 115) / 7) ** 2)
+    strike = 0 if ns < 60 else (1 if ns < 100 else 2)          # each re-strike takes a new path
+    main = spark_path(11 + 17 * strike, fx, fy, DOOR_X, SPARK_Y, 5, 0.28)
     k = max(2, int(len(main) * lead)); pts = main[:k]
     lay = Image.new('RGB', c.size, (0, 0, 0)); ld = ImageDraw.Draw(lay)
     sp = [P2(x, y) for x, y in pts]
-    def sc(col, k): return tuple(int(v * k * I) for v in col)
-    for w_, col, a_ in ((70, (110, 100, 255), 0.6), (28, (170, 190, 255), 0.95), (10, (250, 252, 255), 1.0)):
+    def sc(col, kk): return tuple(min(255, int(v * kk * I)) for v in col)
+    for w_, col, a_ in ((44, (120, 110, 255), 1.0), (22, (190, 205, 255), 1.0), (10, (255, 255, 255), 1.0)):
         ld.line(sp, fill=sc(col, a_), width=si(w_), joint='curve')
-    for bseed in range(6):   # branches
-        j = int(len(main) * (0.12 + 0.13 * bseed)) % len(main)
+    for bseed in range(10):   # branches
+        j = int(len(main) * (0.08 + 0.09 * bseed)) % len(main)
         if j >= k: continue
-        bx, by = main[j]; ang = (bseed - 2.5) * 0.55
-        br = spark_path(40 + bseed, bx, by, bx + 0.13 * math.cos(ang + 1.6), by + 0.13 * math.sin(ang + 1.6), 4, 0.4)
+        bx, by = main[j]; ang = (bseed - 4.5) * 0.42
+        L = 0.08 + 0.1 * ((bseed * 0.37) % 1)
+        br = spark_path(40 + bseed + 7 * strike, bx, by, bx + L * math.cos(ang + 1.6), by + L * math.sin(ang + 1.6), 4, 0.45)
         bl = [P2(x, y) for x, y in br]
-        ld.line(bl, fill=sc((150, 160, 255), 0.7), width=si(9)); ld.line(bl, fill=sc((240, 245, 255), 1.0), width=si(3))
-    glow = lay.filter(ImageFilter.GaussianBlur(s(16)))
-    c.paste(ImageChops.screen(ImageChops.screen(ImageChops.screen(c, glow), glow), lay))
+        ld.line(bl, fill=sc((150, 160, 255), 0.75), width=si(9)); ld.line(bl, fill=sc((245, 248, 255), 1.0), width=si(2.5))
+    # hot metal / skin particles flying off the contact points
+    if ns > 0:
+        rng = random.Random(9)
+        for q in range(40):
+            ang = rng.uniform(0, 2 * math.pi); v = rng.uniform(0.002, 0.006); x0 = DOOR_X if q % 2 else fx
+            dist = v * min(ns, 200); px, py = x0 + math.cos(ang) * dist, SPARK_Y + math.sin(ang) * dist
+            aa = clamp(1 - ns / 220); X, Y = W2S(px, py); r = 1.5 + 1.5 * (q % 3)
+            ld.ellipse(B(X - r, Y - r, X + r, Y + r), fill=(int(255 * aa), int(220 * aa), int(170 * aa)))
+    light_screen(c, lay, dim=0.35 * min(1, I), g1=6, g2=24, k1=3.0, k2=2.0)
     Xs, Ys = W2S(DOOR_X - GAP / 2, SPARK_Y)
     d2 = ImageDraw.Draw(c, 'RGBA')
-    for r_, a_ in ((360, 26), (200, 50)):
-        d2.ellipse(B(Xs - r_, Ys - r_, Xs + r_, Ys + r_), fill=(170, 180, 255, int(a_ * I)))
+    for r_, a_ in ((70, 120),):
+        d2.ellipse(B(Xs - r_, Ys - r_, Xs + r_, Ys + r_), fill=(235, 240, 255, int(a_ * min(1, I))))
     return I
 
+def light_screen(c, lay, dim=0.0, g1=6, g2=24, k1=3.0, k2=2.0):
+    """add a light layer with bloom (quarter-res cv2 blurs) using screen blending"""
+    L = np.asarray(lay).astype(np.float32); h_, w_ = L.shape[:2]
+    sm = cv2.resize(L, (w_ // 4, h_ // 4), interpolation=cv2.INTER_AREA)
+    b1 = cv2.resize(cv2.GaussianBlur(sm, (0, 0), g1), (w_, h_), interpolation=cv2.INTER_CUBIC)
+    b2 = cv2.resize(cv2.GaussianBlur(sm, (0, 0), g2), (w_, h_), interpolation=cv2.INTER_CUBIC)
+    light = np.clip(L + b1 * k1 + b2 * k2, 0, 255)
+    base = np.asarray(c).astype(np.float32)
+    if dim > 0: base = base * (1 - dim) + np.array([4, 6, 16], np.float32) * dim
+    out = 255 - (255 - base) * (255 - light) / 255
+    c.paste(Image.fromarray(out.astype(np.uint8), 'RGB'))
+
 def zap_small(c, d, a):
-    """quick real-time zap at normal zoom"""
+    """real-time zap at normal zoom: bright branched arc that flickers 3 times"""
     if a <= 0.01: return
+    fl = 0.6 + 0.4 * (int(a * 12) % 2)
+    tipx = DOOR_X - GAP - 10.8 + 10.8
     lay = Image.new('RGB', c.size, (0, 0, 0)); ld = ImageDraw.Draw(lay)
-    hx, hy = POSES['reach']['hdR']
-    pts = [P2(x, y) for x, y in spark_path(int(a * 3), hx + 4.6, hy, DOOR_X, SPARK_Y, 4, 0.5)]
-    ld.line(pts, fill=tuple(int(v * a) for v in (190, 200, 255)), width=si(7)); ld.line(pts, fill=tuple(int(255 * a) for _ in range(3)), width=si(2.5))
-    c.paste(ImageChops.screen(ImageChops.screen(c, lay.filter(ImageFilter.GaussianBlur(s(10)))), lay))
-    X, Y = W2S(DOOR_X - 2, SPARK_Y)
-    for r_, a_ in ((140, 50), (60, 90)):
-        d.ellipse(B(X - r_, Y - r_, X + r_, Y + r_), fill=(190, 200, 255, int(a_ * a)))
+    for k in range(3):
+        pts = [P2(x, y) for x, y in spark_path(int(a * 9) + k * 5, tipx - 1.2, SPARK_Y + 0.3, DOOR_X + 0.4, SPARK_Y, 4, 0.6)]
+        col = tuple(int(v * a * fl) for v in (200, 210, 255))
+        ld.line(pts, fill=col, width=si(9 - 2 * k)); ld.line(pts, fill=tuple(int(255 * a * fl) for _ in range(3)), width=si(3))
+    light_screen(c, lay, dim=0.0, g1=5, g2=18, k1=2.5, k2=1.5)
+    X, Y = W2S(DOOR_X - 1, SPARK_Y)
+    d2 = ImageDraw.Draw(c, 'RGBA')
+    for r_, a_ in ((320, 45), (160, 80), (60, 140)):
+        d2.ellipse(B(X - r_, Y - r_, X + r_, Y + r_), fill=(200, 210, 255, int(a_ * a * fl)))
 
 # ---------------------------------------------------------------- HUD widgets
 def meter(c, V, a=1.0, label='your body'):
@@ -350,7 +453,7 @@ def world(i, t, dur, show_charges=1.0, fl=1.0, expr=None, spark_vis=True, hud_on
     P, V, pname = pose_at(g)
     ns, rate = spark_ns(g)
     K = keys()
-    if g > K['gsp'] + 0.9 and g < G(7, 0): V = 40.0          # discharged by the spark
+    if g > K['gsp'] + 0.3 and g < G(7, 0): V = 40.0          # discharged by the spark
     if abs(g - K['gsh']) < 1.2 and g > K['gsh']: V = 40.0       # (hook preview zap)
     c = Image.new('RGB', (s(W), s(H)), (10, 14, 26)); d = ImageDraw.Draw(c, 'RGBA')
     sky_and_ground(d, t)
@@ -380,7 +483,7 @@ def f_hook(t, dur):
     tsh = wt(0, 'shock'); tw = wt(0, 'winter')
     a = 1 - prog(t, tsh - 0.03, tsh + 0.25)
     if t > tsh - 0.03: zap_small(c, d, a)
-    flash(t, tsh - 0.03, 0.25, 0.35, (200, 210, 255)); shake(t, tsh, 14, 0.4); punch(t, tsh - 0.03, 0.05)
+    flash(t, tsh - 0.03, 0.55, 0.35, (220, 228, 255)); shake(t, tsh, 18, 0.5); punch(t, tsh - 0.03, 0.07)
     stamp(c, 'ZAP!', 860, 520, (150, 180, 255), ease(prog(t, tsh, tsh + 0.12)) * (1 - ease(prog(t, tsh + 1.0, tsh + 1.3))), ang=-8, size=90)
     pill(d, 230, 300, 'outside: −3 °C, air 20 % humid', (40, 80, 150), ease(prog(t, tw - 0.15, tw + 0.1)), 26)
     return c
@@ -439,7 +542,7 @@ def f_spark(t, dur):
     tr = wt(0, 'reaches')
     if t > tsp - 0.1:
         pill(d, 300, 1180, 'gap ≈ 3 mm  ·  10,000 V', (60, 70, 110), ease(prog(t, tsp - 0.1, tsp + 0.2)), 28)
-    shake(t, tsp + 0.1, 12, 0.6); flash(t, tsp + 0.08, 0.4, 0.45, (200, 210, 255))
+    shake(t, tsp + 0.1, 18, 0.8); flash(t, tsp + 0.08, 0.7, 0.5, (225, 230, 255)); flash(t, tsp + 0.62, 0.45, 0.3, (200, 210, 255))
     stamp(c, 'WHOLE SPARK < 1 µs', 540, 430, (190, 200, 255), ease(prog(t, tsp + 0.9, tsp + 1.05)) * (1 - ease(prog(t, dur - 0.5, dur - 0.2))), ang=-4, size=54)
     return c
 
