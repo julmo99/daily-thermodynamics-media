@@ -8,6 +8,7 @@ from mathutils import Vector, Matrix, Euler
 from bpy_extras.object_utils import world_to_camera_view
 HERE = '/home/claude/champ'
 SHOT = sys.argv[1]; SPP = int(sys.argv[2]); RX = int(sys.argv[3]); F0, F1, STEP = map(int, sys.argv[4:7])
+if SHOT in ('press', 'jet', 'ice') and F1 > 500: STEP = 2
 OD = sys.argv[7] if len(sys.argv) > 7 else f'{HERE}/r3d/{SHOT}'
 os.makedirs(OD, exist_ok=True)
 EV = json.load(open(f'{HERE}/events.json'))          # {shot: {dur, words...}}

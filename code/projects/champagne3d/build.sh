@@ -1,0 +1,1 @@
+cd /home/claude/champ && cat /home/claude/fw/part_a.py script.py > cz.py && sed -i '/^f_hook = f_press/d' cz.py && cat cscenes.py lines.py /home/claude/fw/part_b.py csfx.py /home/claude/fw/part_c.py >> cz.py
