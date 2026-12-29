@@ -8,6 +8,19 @@ def zoomblur(im, k, cx=540, cy=960):
     sm = cv2.resize(im, (540, 960), interpolation=cv2.INTER_AREA); acc = sm.astype(np.float32)
     for q in range(1, 9): M = cv2.getRotationMatrix2D((cx / 2, cy / 2), 0, 1 + k * q / 8); acc += cv2.warpAffine(sm, M, (540, 960), borderMode=cv2.BORDER_REPLICATE)
     b = cv2.resize((acc / 9).astype(np.uint8), (1080, 1920), interpolation=cv2.INTER_LINEAR); y, x = np.mgrid[0:480, 0:270].astype(np.float32); r = np.hypot((x - cx / 4) / 135, (y - cy / 4) / 135); w = cv2.resize(np.clip(r * 1.3 - .15, 0, 1), (1080, 1920))[..., None]; return (im * (1 - w) + b * w).astype(np.uint8)
+_DM = {}
+def tunnel(u, TB):
+    """shaft dive without strobing: outer walls get temporal motion blur, overall brightness follows a smooth curve"""
+    if not _DM:
+        n = len([q for q in os.listdir(f'{R3}/dive') if q.endswith('.jpg')]); m = np.array([cv2.resize(cv2.imread(f'{R3}/dive/{k:04d}.jpg'), (36, 64), interpolation=cv2.INTER_AREA).mean() for k in range(n)]); p = np.pad(m, 9, mode='edge'); w = np.hanning(19); _DM.update(n=n, m=m, s=np.convolve(p, w / w.sum(), 'valid'))
+    im = bg3d('dive', u); k = min(int(round(u * 30)), _DM['n'] - 1); a = clamp((TB + .05 - u) / .25)
+    if a > 0:
+        acc = np.zeros((960, 540, 3), np.float32); W_ = 0
+        for j in range(-4, 5):
+            q = min(max(k + j, 0), _DM['n'] - 1); w = 1 - abs(j) / 5.5; acc += w * cv2.resize(cv2.imread(f'{R3}/dive/{q:04d}.jpg'), (540, 960), interpolation=cv2.INTER_AREA) * (_DM['s'][q] / _DM['m'][q]); W_ += w
+        b = cv2.resize(np.clip(acc / W_, 0, 255).astype(np.uint8), (1080, 1920)); y, x = np.mgrid[0:480, 0:270].astype(np.float32); r = np.hypot((x - 135) / 135, (y - 240) / 135); w = cv2.resize(np.clip((r - .42) / .38, 0, 1), (1080, 1920))[..., None] * a
+        im = np.clip(im * (1 - w) + b * w, 0, 255).astype(np.uint8)
+    return im
 def tag(d, tx, y=272, a=1.0, col=(255, 80, 70)):
     w = font(FB, 30).getlength(tx) / S; d.rounded_rectangle(B(540 - w / 2 - 42, y - 28, 540 + w / 2 + 26, y + 28), s(28), fill=(8, 12, 26, int(200 * a))); d.ellipse(B(540 - w / 2 - 26, y - 7, 540 - w / 2 - 12, y + 7), fill=tuple(col) + (int(255 * a),)); txt(d, 548, y, tx, 30, WHITE, a)
 def head(d, l1, l2, y=300, a=1.0, z=1.0):
@@ -32,7 +45,7 @@ def f_dive(t, dur):
         a = ease(prog(t, wt(0, 'one-ton') - .15, wt(0, 'one-ton') + .15)); 
         if a > 0: card(d, 190, 1232, 890, 1432, a); txt(d, 540, 1300, '≈ 900 kg', 88, YELLOW, a); txt(d, 540, 1388, '2,000 lb · 4 inches thick', 34, (205, 212, 232), a, med=True)
         return c
-    u = t - W; TB = EVN['dive']['bomb']; im = bg3d('dive', u); q = prog(u, 0, TB); v = 6 * q * (1 - q) * .75 + .25; v *= (u < TB); im = zoomblur(im, .16 * v, 540, 1060)
+    u = t - W; TB = EVN['dive']['bomb']; im = tunnel(u, TB); q = prog(u, 0, TB); v = 6 * q * (1 - q) * .75 + .25; v *= (u < TB); im = zoomblur(im, .16 * v, 540, 1060)
     c = canvas(im); d = ImageDraw.Draw(c, 'RGBA'); sm = q * q * (3 - 2 * q); dep = 150 * lerp(q, sm, .75); a = ease(prog(u, .05, .25)); b = ease(prog(u, TB - .05, TB + .2))
     if u < .16: flash(t, W, .8, .16, (0, 0, 0))
     card(d, 290, 236, 790, 456, a); txt(d, 540, 318, f'−{dep:.0f} m', 118, WHITE if b < .5 else (255, 100, 80), a); txt(d, 540, 414, f'{dep * 3.281:.0f} ft down', 36, (205, 212, 232), a, med=True)
