@@ -76,12 +76,12 @@ if SHOT == 'blast':                                  # fire front racing up the 
         n.inputs['W'].default_value = t * 2.6; mp.inputs[1].default_value = (0, 0, -t * 3.0); v.inputs[1].default_value = lerp(-.38, .05, u); pl.location = (0, 0, zf + .9); pl.data.energy = lerp(60, 62, u) * (.85 + .15 * math.sin(t * 61))
         for o, a, q, ph, k in em_: d = (ph + t * 1.1) % 1; o.location = (q * math.cos(a + 2 * d), q * math.sin(a + 2 * d), zf + .4 + d * 5.5); o.scale = (k, k, k * 5); o.hide_render = zf + .4 + d * 5.5 > zc - .3
         sh = .006 + .035 * u ** 3; look(Vector((.05 + sh * math.sin(t * 91), -.05 + sh * math.cos(t * 77), zc)), (0, 0, zc - 5), 20, 3.0, .1, .5 * t / DUR); cam.dof.aperture_fstop = 11; proj('front', (0, 0, zf))
-if SHOT in ('launch', 'fA', 'fB', 'fC'):             # the lid leaves
-    still = SHOT[0] == 'f'; desert(sun=(9, 235)); z = rig(); L = lid(heat=not still); L.rotation_euler = (0, 0, .5); L.location = (0, 0, z)
+if SHOT in ('launch', 'fA', 'fB', 'fC', 'cover'):             # the lid leaves
+    still = SHOT[0] == 'f' or SHOT == 'cover'; desert(sun=(9, 235)); z = rig(); L = lid(heat=not still); L.rotation_euler = (0, 0, .5); L.location = (0, 0, z)
     col = Seq('col', 8.6, 640 / 384, (0, .02, z - .25), 1.0, 13.0); col2 = Seq('col', 5.4, 640 / 384, (.05, -.10, z - .2), 1.0, 13.0, .85); bur = Seq('bur', 7.2, 320 / 768, (0, .05, z - .12), 1.0, 14.0); bur2 = Seq('bur', 5.0, 320 / 768, (0, -.72, z - .10), 1.0, 14.0, .8); ds = Seq('dust', 19, .55, (0, 2.2, .20), 1.8, 0, .95); ds2 = Seq('dust', 15, .5, (0, -1.7, .20), 1.8, 0, .85); PL = point((0, -.5, z + .6), 0, (1, .52, .18), .5); sm, _, _ = emis('spk', (1, .55, .15), 70); SP = Sparks(260, sm, (.006, .018)); TG = E.get('gone', .9)
     sh_, sb_, sn_ = emis('sheet', (1, .58, .2), 0.0); rg = lathe('leak', [(LR - .05, 0), (LR - .05, 1)], sh_, 96)
     def upd(t):
-        if still: tau = {'fA': -1, 'fB': .15, 'fC': .75}[SHOT]; u = tau; lift = 0
+        if still: tau = {'fA': -1, 'fB': .15, 'fC': .75, 'cover': .24}[SHOT]; u = tau; lift = 0
         else: u = t - TG
         s0 = prog(t, .05, TG) if not still else (1 if u > 0 else 0)                                 # ultra slow motion: gas squeezes out below the lid
         if u < 0: lift = .42 * s0 ** 2.2; wob = .05 * s0
@@ -93,6 +93,7 @@ if SHOT in ('launch', 'fA', 'fB', 'fC'):             # the lid leaves
         rg.location = (0, 0, z); rg.scale = (1, 1, max(.001, min(lift, .5))); sb_.inputs['Emission Strength'].default_value = 40 * s0 if u < 0.05 and on and not still else 0; rg.hide_render = u > .05 or still
         col.set(-1 if u < 0 or not on else 3 + u * 66); col2.set(-1 if u < 0 or not on else 2 + u * 58); bur.set(q if on else -1); bur2.set(q * .9 if on else -1); d_ = -1 if (u < -.25 and not still) or not on else (u + .25) * 46; ds.set(d_); ds2.set(d_ * .92)
         PL.data.energy = (900 * s0 if u < 0 else 3200 * math.exp(-u * .35)) if on else 0; PL.location = (0, -.9, z + .3 + (1.6 if u > 0 else 0)); SP.set(max(0, u + .5) if on else 0, lambda tb: Vector((0, 0, z + .2)), 9 if u > 0 else 5, .8, on=on and u > -.4)
+        if SHOT == 'cover': L.location = (.1, 0, z + 4.75); L.rotation_euler = (.75, -.22, 0); look(Vector((.6, -9.6, 1.5)), (0, 0, 2.75), 34, 9, .1); cam.dof.aperture_fstop = 16; return
         if still: look(Vector((1.35, -8.8, 1.9)), (0, 0, 2.75), 30, 9, .1); cam.dof.aperture_fstop = 16; proj('lid', (0, 0, z + lift)); return
         k = eout(prog(u, 0, 1.4)); r = lerp(lerp(3.7, 3.3, s0), 10.5, k); a = lerp(-.12, .10, eio(t / DUR)); sh = (.10 * math.exp(-max(u, 0) * 2.6) if u > 0 else .008 * s0)
         look(Vector((r * math.sin(a), -r * math.cos(a), lerp(1.35, 1.0, k))) + Vector((sh * math.sin(t * 83), 0, sh * math.cos(t * 97))), (0, 0, lerp(1.25, 5.2, k)), lerp(28, 21, k), r, .1); cam.dof.aperture_fstop = 5.6; proj('lid', (0, 0, z + lift))
@@ -148,7 +149,7 @@ cy.max_bounces = 6; cy.diffuse_bounces = 2; cy.glossy_bounces = 3; cy.transmissi
 if SHOT in ('speed', 'heat', 'star', 'end'): cy.max_bounces = 2; cy.diffuse_bounces = 0; cy.glossy_bounces = 2; cy.transparent_max_bounces = 10
 elif SHOT not in ('dive', 'blast', 'button'): cy.max_bounces = 3; cy.diffuse_bounces = 1; cy.glossy_bounces = 2
 else: cy.max_bounces = 4; cy.glossy_bounces = 3; cy.diffuse_bounces = 1
-sc.render.use_persistent_data = True; sc.render.resolution_x = RX; sc.render.resolution_y = RX * 16 // 9 if SHOT[0] != 'f' else RX * 3 // 4; VT = os.environ.get('VT', 'Filmic' if SHOT in ('launch', 'fA', 'fB', 'fC') else 'AgX'); sc.view_settings.view_transform = VT; sc.view_settings.exposure = float(os.environ.get('EX', {'blast': -.35}.get(SHOT, 0)))
+sc.render.use_persistent_data = True; sc.render.resolution_x = RX; sc.render.resolution_y = RX * 16 // 9 if SHOT[0] != 'f' else RX * 3 // 4; VT = os.environ.get('VT', 'Filmic' if SHOT in ('launch', 'fA', 'fB', 'fC', 'cover') else 'AgX'); sc.view_settings.view_transform = VT; sc.view_settings.exposure = float(os.environ.get('EX', {'blast': -.35}.get(SHOT, 0)))
 if SHOT[0] == 'f': cam.sensor_fit = 'HORIZONTAL'
 try: sc.view_settings.look = {'AgX': 'AgX - Medium High Contrast', 'Filmic': 'Medium High Contrast'}.get(VT, 'None')
 except Exception as ex: print(ex)
