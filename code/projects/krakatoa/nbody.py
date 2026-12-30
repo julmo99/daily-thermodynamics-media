@@ -101,7 +101,7 @@ def f_shock(t, dur):
     T = EVN['wall']['dur']
     if t < T:
         im = bg3d('wall', t); c = canvas(im); d = ImageDraw.Draw(c, 'RGBA'); a = ease(prog(t, .0, .2)); label(d, 540, 322, '> 194 dB', 110, a, (255, 110, 70)); q = prog(t, EVN['wall']['front'], T); CAMS['sx'] += 16 * q * math.sin(t * 91); CAMS['sy'] += 16 * q * math.cos(t * 83)
-        if t > T - .10: flash(t, T - .10, .9, .22, (255, 240, 215))
+        if t > T - .10: flash(t, t, .15 + .60 * prog(t, T - .12, T), .14, (255, 240, 215))
         return c
     u = t - T; im = bg3d('dome', u); glow(im, 540, 900, 420, 320, (255, 130, 40), .30 * math.exp(-u * 2)); c = canvas(im); d = ImageDraw.Draw(c, 'RGBA'); flash(t, T, .85, .14, (255, 240, 215)); shake(t, T, 40, .5); k = EVN['dome']['pass']; b = ease(prog(t, wt(0, 'shock wave') - .05, wt(0, 'shock wave') + .15)); label(d, 540, 330, 'SHOCK WAVE', 96, b, YELLOW)
     if u > k: shake(t, T + k, 70, .6); flash(t, T + k, .8, .3, (255, 255, 255))
