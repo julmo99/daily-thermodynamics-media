@@ -1,0 +1,1 @@
+cd /home/claude/krak && cat /home/claude/fw/part_a.py script.py > cz.py && sed -i '/^f_hook = f_kra/d' cz.py && cat nhead.py nbody.py lines.py /home/claude/fw/part_b.py nsfx.py >> cz.py && sed "s/m = music(total, drops)/m = globals().get('music2', music)(total, drops)/" /home/claude/fw/part_c.py >> cz.py && python3 -m py_compile cz.py && echo built
